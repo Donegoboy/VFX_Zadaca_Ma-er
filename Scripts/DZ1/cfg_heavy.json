@@ -1,0 +1,26 @@
+﻿{
+ "name": "NS_BulletImpact_Heavy",
+ "layers": [
+  {"name": "Flash", "template": "OmnidirectionalBurst", "mat": "MI_FX_Glow", "duration": 0.3,
+   "count": 1, "life": [0.1, 0.12], "color": [4.0, 2.8, 1.4, 1.0],
+   "size": [34, 40], "radius": 0.1, "speed": [0, 0], "gravity": 0, "drag": 0,
+   "alpha": [[0, 1], [1, 0]], "size_curve": [[0, 0.6], [1, 1.5]]},
+  {"name": "Sparks", "template": "DirectionalBurst", "mat": "MI_FX_Glow", "duration": 0.8,
+   "count": 30, "life": [0.3, 0.55], "color": [4.0, 1.8, 0.5, 1.0], "rgb_end": [1.0, 0.25, 0.05],
+   "size": [1.4, 6.0, 2.0, 9.0], "speed": [200, 480], "cone": 80, "gravity": -980, "drag": 1.5,
+   "stretch_speed": 600, "alpha": [[0, 1], [0.6, 0.8], [1, 0]]},
+  {"name": "Smoke", "template": "OmnidirectionalBurst", "mat": "MI_FX_Smoke", "duration": 1.6, "delay": 0.02,
+   "count": 7, "life": [1.0, 1.4], "color": [0.28, 0.27, 0.27, 0.5], "sort": "ViewDistance",
+   "size": [20, 30], "radius": 4, "speed": [20, 55], "gravity": 25, "drag": 3,
+   "alpha": [[0, 0], [0.12, 1], [1, 0]], "size_curve": [[0, 0.7], [1, 2.4]]},
+  {"name": "Debris", "template": "DirectionalBurst", "mat": "MI_FX_Debris", "duration": 1.2,
+   "count": 10, "life": [0.6, 0.9], "color": [0.12, 0.11, 0.11, 1.0],
+   "size": [2.5, 2.5, 4.5, 4.5], "speed": [120, 300], "cone": 60, "gravity": -980, "drag": 0.5,
+   "stretch": false, "alpha": [[0, 1], [0.7, 1], [1, 0]]},
+  {"name": "HeatGlow", "template": "OmnidirectionalBurst", "mat": "MI_FX_Glow", "duration": 1.2, "delay": 0.03,
+   "count": 1, "life": [1.1, 1.2], "color": [6.0, 1.8, 0.35, 1.0], "rgb_end": [0.8, 0.18, 0.04],
+   "size": [12, 14], "radius": 0.1, "speed": [0, 0], "gravity": 0, "drag": 0,
+   "alpha": [[0, 0], [0.08, 1], [1, 0]], "size_curve": [[0, 1.0], [1, 0.6]]}
+ ]
+}
+
