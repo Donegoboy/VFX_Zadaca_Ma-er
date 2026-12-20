@@ -66,7 +66,7 @@ How it works:
 
 `NS_BulletTrail` – one emitter `Trail` (from the *Fountain* template, velocity/gravity/drag/shape modules removed): **Spawn Rate 400/s**, particles stay where they were born (world space), lifetime 0.06–0.07 s (trail length ≈ speed × lifetime ≈ 2.3 m), **Ribbon Renderer** with `M_FX_Ribbon` (additive, soft across the ribbon width: `1 - |V - 0.5| × 2`), Ribbon Width 2.5 cm, color energy blue → alpha 1 → 0 and RGB fades toward deep blue over life. It is a looping helper for the projectile, not a layer of the one-shot impact (the impact systems keep Loop Behavior = Once).
 
-**Izvori:**
+**Sources**
 - Unreal Engine 5.9 Niagara emitter templates: *OmnidirectionalBurst* (Flash, Smoke, PlasmaGlow) and *DirectionalBurst* (Sparks, Debris), *Fountain* (bullet Trail, renderer swapped to Ribbon) – values, curves and materials changed.
 - No external textures – the mask is procedural (SphereMask).
 - AI: Claude (Anthropic) – help with building; materials, Niagara systems, level and Blueprint were assembled with Python scripts through the Unreal editor (`Scripts/DZ1`); I reviewed every step and can explain/change it in the editor.
@@ -75,12 +75,6 @@ How it works:
 ## Projekt – plan
 
 **Game theme:** Sci-fi weapon – top-down/FPS shooter on an industrial space station.
-
-**Palette (3–4 colors):**
-- Energy blue `#4080FF` – bullets, sparks, hits
-- Energy cyan `#40E0FF` – laser, weapon charge, holograms
-- Gunmetal `#2A2D33` – metal, debris, dark elements
-- Blue-grey smoke `#8A93A8` – smoke, steam
 
 **Effects:**
 1. Bullet Impact – bullet hitting metal (DZ1)
