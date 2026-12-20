@@ -47,11 +47,11 @@ MEL.connect_material_property(em, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 MEL.recompile_material(m)
 EAL.save_loaded_asset(m)
 
-# ---------- M_FX_BulletBody: unlit hot-orange for the bullet mesh ----------
+# ---------- M_FX_BulletBody: unlit energy-blue for the bullet mesh ----------
 bm = fresh("M_FX_BulletBody", unreal.Material, unreal.MaterialFactoryNew())
 bm.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
 c = MEL.create_material_expression(bm, unreal.MaterialExpressionConstant3Vector, -300, 0)
-c.set_editor_property("constant", unreal.LinearColor(6.0, 3.0, 0.8, 1.0))
+c.set_editor_property("constant", unreal.LinearColor(1.2, 3.0, 8.0, 1.0))
 MEL.connect_material_property(c, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 MEL.recompile_material(bm)
 EAL.save_loaded_asset(bm)
@@ -98,9 +98,9 @@ log.append("enum: " + str(info)[:400])
 f(EU, "SpawnRate", ["SpawnRate"], 400)                         # dense points -> smooth ribbon
 f(PS, "InitializeParticle", ["Lifetime Min"], 0.06)            # tail length = bullet speed * lifetime
 f(PS, "InitializeParticle", ["Lifetime Max"], 0.07)
-col(PS, "InitializeParticle", ["Color"], [4.0, 2.2, 0.7, 1.0])  # hot orange, HDR for glow
+col(PS, "InitializeParticle", ["Color"], [0.7, 1.8, 5.0, 1.0])  # energy blue, HDR for glow
 float_curve(PU, "ScaleColor", ["Scale Alpha"], [(0.0, 1.0), (1.0, 0.0)])   # tail fades out
-setin(PU, "ScaleColor", ["Scale RGB"], iv("/Script/NiagaraEditor.NiagaraExt_StackInputData_HlslExpression", {"hlslExpression": "lerp(float3(1,1,1), float3(0.6,0.25,0.1), Particles.NormalizedAge)"}))
+setin(PU, "ScaleColor", ["Scale RGB"], iv("/Script/NiagaraEditor.NiagaraExt_StackInputData_HlslExpression", {"hlslExpression": "lerp(float3(1,1,1), float3(0.25,0.45,1.0), Particles.NormalizedAge)"}))
 
 # ribbon width: Direct Set
 for cand in ["NewEnumerator1", "ENiagara_UnsetDirectSet::NewEnumerator1"]:
