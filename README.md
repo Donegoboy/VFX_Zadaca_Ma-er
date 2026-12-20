@@ -52,17 +52,22 @@ Unreal has no Prefab Variant; the equivalent is a separate Niagara system with t
 
 **Scene:** `VFX/Content/VFX/DZ1/L_DZ1_BulletImpact` – a dark and a light wall, each with the base effect and the variant (Niagara Actor, **Auto Activate** = Play on Awake). Cameras `Cam_Dark`, `Cam_Light`, `Cam_Overview`. `PP_ManualExposure` disables auto exposure so the dark background stays dark. Replay: **Reset**/Play button in the Niagara editor, **Simulate** in the level, or right-click the actor → Reset.
 
-**Demo in Play mode (`BP_ImpactSpawner`):** open `L_DZ1_BulletImpact` → **Play** (Alt+P) → click into the viewport, aim at a wall with the mouse (WASD to move) and press:
-- **1** → `NS_BulletImpact`
-- **2** → `NS_BulletImpact_Heavy`
+**Demo in Play mode – bullet + trail (`BP_ImpactSpawner`, `BP_Bullet`):** open `L_DZ1_BulletImpact` → **Play** (Alt+P) → press:
+- **1** → fires a bullet from both muzzles; on hit it spawns `NS_BulletImpact`
+- **2** → the same, but the hit spawns `NS_BulletImpact_Heavy`
 
-How it works (Blueprint `VFX/Content/VFX/DZ1/BP_ImpactSpawner`):
-1. `Event BeginPlay` → **Enable Input** (the actor receives keys from Player Controller 0) + Print String with instructions.
-2. `Key 1` / `Key 2` (Pressed) → function **FireImpact** with the matching Niagara system.
-3. `FireImpact`: **Get Player Camera Manager** → camera location and direction → **Line Trace By Channel** (Visibility, 100 m) → on hit: **Break Hit Result** → **Spawn System at Location** at `ImpactPoint + ImpactNormal × 4` with rotation **Make Rot from Z(ImpactNormal)** – the effect emits along its local Z axis, so this turns it away from the wall (like a projectile hitting a surface). Auto Destroy = true, so the component removes itself when the effect ends.
+![Bullet with trail and the hit](Docs/DZ1/04_projectile_trail.png)
+*Left: bullets with trails flying toward the dark and the light wall (slow motion). Right: the hit spawns the impact effect.*
+
+How it works:
+1. `BP_ImpactSpawner` (`VFX/Content/VFX/DZ1/BP_ImpactSpawner`) has two **Arrow** components, `MuzzleDark` and `MuzzleLight` – fixed fire positions in front of the dark and the light wall (move them in the level to change where the shots come from). `Event BeginPlay` → **Enable Input** (the actor receives keys from Player Controller 0). `Key 1` / `Key 2` (Pressed) → function **FireImpact** → two **Spawn Actor from Class** (`BP_Bullet`) at the arrows' world transforms; the impact system is passed in through the exposed variable `ImpactEffect`.
+2. `BP_Bullet` (`VFX/Content/VFX/DZ1/Projectile`): `Collision` (sphere r = 2 cm, root, blocks only WorldStatic) → `BulletMesh` (stretched sphere 14 × 3 cm, unlit hot-orange `M_FX_BulletBody`) + `Trail` (Niagara `NS_BulletTrail`); **Projectile Movement** 35 m/s, no gravity, Rotation Follows Velocity.
+3. **On Projectile Stop** (the bullet hits a wall) → **Break Hit Result** → **Spawn System at Location** (`ImpactEffect`) at `ImpactPoint + ImpactNormal × 4`, rotation **Make Rot from Z(ImpactNormal)** – the impact emits along its local Z, so it faces away from the wall → hide `BulletMesh`, **Deactivate** `Trail` (no new trail points, the existing tail fades out) → **Set Life Span 0.3 s** (actor removes itself). Missed bullets die after 3 s.
+
+`NS_BulletTrail` – one emitter `Trail` (from the *Fountain* template, velocity/gravity/drag/shape modules removed): **Spawn Rate 400/s**, particles stay where they were born (world space), lifetime 0.06–0.07 s (trail length ≈ speed × lifetime ≈ 2.3 m), **Ribbon Renderer** with `M_FX_Ribbon` (additive, soft across the ribbon width: `1 - |V - 0.5| × 2`), Ribbon Width 2.5 cm, color hot orange → alpha 1 → 0 and RGB cools toward red over life. It is a looping helper for the projectile, not a layer of the one-shot impact (the impact systems keep Loop Behavior = Once).
 
 **Izvori:**
-- Unreal Engine 5.9 Niagara emitter templates: *OmnidirectionalBurst* (Flash, Smoke, HeatGlow) and *DirectionalBurst* (Sparks, Debris) – values, curves and materials changed.
+- Unreal Engine 5.9 Niagara emitter templates: *OmnidirectionalBurst* (Flash, Smoke, HeatGlow) and *DirectionalBurst* (Sparks, Debris), *Fountain* (bullet Trail, renderer swapped to Ribbon) – values, curves and materials changed.
 - No external textures – the mask is procedural (SphereMask).
 - AI: Claude (Anthropic) – help with building; materials, Niagara systems, level and Blueprint were assembled with Python scripts through the Unreal editor (`Scripts/DZ1`); I reviewed every step and can explain/change it in the editor.
 - References from the assignment: CrocoWarrior VFX breakdown (80.lv), Unity Learn – Add VFX to your game.
