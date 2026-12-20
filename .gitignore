@@ -72,3 +72,12 @@ Plugins/**/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+
+# Unreal project lives in VFX/ subfolder
+VFX/Saved/
+VFX/Intermediate/
+VFX/DerivedDataCache/
+VFX/Binaries/
+# videos go to YouTube/Drive, not git
+*.mp4
+*.mov
