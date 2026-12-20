@@ -50,6 +50,15 @@ Unreal nema Prefab Variant; ekvivalent je zaseban Niagara sustav s istim slojevi
 
 **Scena:** `VFX/Content/VFX/DZ1/L_DZ1_BulletImpact` – tamni i svijetli zid, na svakom osnovni efekt i varijanta (Niagara Actor, **Auto Activate** = Play on Awake). Kamere `Cam_Dark`, `Cam_Light`, `Cam_Overview`. `PP_ManualExposure` isključuje auto-ekspoziciju da tamna pozadina ostane tamna. Ponovno pokretanje: u Niagara editoru gumb **Reset**/Play, u levelu **Simulate** ili desni klik na actor → Reset.
 
+**Demo u Play modu (`BP_ImpactSpawner`):** otvori `L_DZ1_BulletImpact` → **Play** (Alt+P) → klikni u viewport, nišani mišem u zid (WASD za kretanje) i pritisni:
+- **1** → `NS_BulletImpact`
+- **2** → `NS_BulletImpact_Heavy`
+
+Kako radi (Blueprint `VFX/Content/VFX/DZ1/BP_ImpactSpawner`):
+1. `Event BeginPlay` → **Enable Input** (actor prima tipke od Player Controllera 0) + Print String s uputom.
+2. `Key 1` / `Key 2` (Pressed) → funkcija **FireImpact** s odgovarajućim Niagara sustavom.
+3. `FireImpact`: **Get Player Camera Manager** → lokacija i smjer kamere → **Line Trace By Channel** (Visibility, 100 m) → ako je pogodak: **Break Hit Result** → **Spawn System at Location** na `ImpactPoint + ImpactNormal × 4` s rotacijom **Make Rot from Z(ImpactNormal)** – efekt emitira duž lokalne osi Z, pa ga tako okrenemo od zida (isto kao „projektil” koji pogodi površinu). Auto Destroy = true, pa se komponenta sama obriše kad efekt završi.
+
 **Izvori:**
 - Unreal Engine 5.9 Niagara predlošci emittera: *OmnidirectionalBurst* (Flash, Smoke, HeatGlow) i *DirectionalBurst* (Sparks, Debris) – vrijednosti, krivulje i materijali promijenjeni.
 - Bez vanjskih tekstura – maska je proceduralna (SphereMask).
