@@ -1,82 +1,84 @@
 # VFX1 – Sci-fi weapon (Unreal Engine 5.9, Niagara)
 
-Tema igre: **Sci-fi weapon** – pucačina u znanstveno-fantastičnom okruženju (metalni hodnici, oklopljeni neprijatelji).
-Ista tema vrijedi za DZ1, DZ2 i projekt.
+Game theme: **Sci-fi weapon** – a shooter in a science-fiction setting (metal corridors, armored enemies).
+The same theme is used for DZ1, DZ2 and the project.
 
-Projekt: `VFX/VFX.uproject` (Unreal 5.9). Sav DZ1 sadržaj je u `VFX/Content/VFX/DZ1`.
+Project: `VFX/VFX.uproject` (Unreal 5.9). All DZ1 content is in `VFX/Content/VFX/DZ1`.
+
+> Section headings (Događaj, Referenca, Faze, Varijanta, Izvori, Projekt – plan) are kept in Croatian as required by the assignment template; the content is in English.
 
 ## DZ1 – Bullet Impact
 
-**Događaj:** metak pogađa metalnu površinu. Igrač treba odmah vidjeti *gdje* je pogodio i da je pogodio *metal* (iskre, a ne prašina ili krv). Kod teškog oružja treba osjetiti da je udarac jači.
+**Događaj:** a bullet hits a metal surface. The player should instantly see *where* the shot landed and that it hit *metal* (sparks, not dust or blood). With a heavy weapon the hit should feel stronger.
 
-**Referenca:** _TODO: dodaj link na video/GIF pogotka metka u metal iz igre (npr. YouTube s vremenskom oznakom)._
+**Referenca:** _TODO: add a link to a video/GIF of a bullet hitting metal in a game (e.g. YouTube with a timestamp)._
 
-**Video efekta:** _TODO: link na kratki video (YouTube/Drive) – video nije u repozitoriju._
+**Effect video:** _TODO: link to a short video (YouTube/Drive) – the video is not stored in the repository._
 
-![Timeline – tamna i svijetla pozadina](Docs/DZ1/03_timeline_dark_light.png)
-*Lijevo `NS_BulletImpact`, desno `NS_BulletImpact_Heavy`; gore tamni zid, dolje svijetli zid.*
+![Timeline – dark and light background](Docs/DZ1/03_timeline_dark_light.png)
+*Left `NS_BulletImpact`, right `NS_BulletImpact_Heavy`; top dark wall, bottom light wall.*
 
 **Faze:**
-- Akcija (0–0,1 s): `Flash` – kratki topli bljesak na mjestu pogotka; u istom trenutku izlijeću `Sparks`.
-- Potvrda (0,1–0,35 s): `Sparks` lete u konusu od zida, gravitacija ih savija prema podu i boja im se hladi (žuto → crveno); `Debris` (tamni komadići metala) padaju.
-- Slijeganje (0,35–0,9 s): `Smoke` se širi (×2,2), lagano diže i nestaje (alfa → 0).
+- Action (0–0.1 s): `Flash` – a short warm flash at the hit point; `Sparks` burst out at the same moment.
+- Confirmation (0.1–0.35 s): `Sparks` fly out of the wall in a cone, gravity bends them toward the floor and their color cools down (yellow → red); `Debris` (dark metal bits) falls.
+- Settle (0.35–0.9 s): `Smoke` expands (×2.2), rises slightly and fades out (alpha → 0).
 
 | Sloj | Uloga | Ključni modul |
 |------|-------|---------------|
-| Flash | glavni trenutak pogotka | Spawn Burst Instantaneous (1), Scale Sprite Size (krivulja 0,6 → 1,4), Scale Color alfa 1 → 0, Additive materijal |
-| Sparks | energija, „metal je pogođen” | Spawn Burst (18), Add Velocity (konus 80° oko normale), Gravity Force, Drag, Sprite Renderer **Velocity Aligned** + Scale Sprite Size By Speed (izdužene iskre), Scale RGB žuto → crveno |
-| Smoke | slijeganje + srednji ton koji drži efekt čitljivim na svijetloj pozadini | Spawn Burst (5, kašnjenje 0,02 s), Shape Location (sfera), Scale Sprite Size (0,7 → 2,2), Translucent materijal, alfa 0 → 1 → 0 |
-| Debris | tamni komadići metala – čitljivi na svijetloj pozadini | Spawn Burst (6), Add Velocity (konus 60°), Gravity Force, Unaligned sprite, tvrđi rub (Hardness 0,8) |
+| Flash | main moment of the hit | Spawn Burst Instantaneous (1), Scale Sprite Size (curve 0.6 → 1.4), Scale Color alpha 1 → 0, Additive material |
+| Sparks | energy, "metal was hit" | Spawn Burst (18), Add Velocity (80° cone around the normal), Gravity Force, Drag, Sprite Renderer **Velocity Aligned** + Scale Sprite Size By Speed (stretched sparks), Scale RGB yellow → red |
+| Smoke | settle + mid tone that keeps the effect readable on a light background | Spawn Burst (5, 0.02 s delay), Shape Location (sphere), Scale Sprite Size (0.7 → 2.2), Translucent material, alpha 0 → 1 → 0 |
+| Debris | dark metal bits – readable on a light background | Spawn Burst (6), Add Velocity (60° cone), Gravity Force, Unaligned sprite, harder edge (Hardness 0.8) |
 
-Svi emitteri: **Emitter State → Loop Behavior = Once** (efekt je jednokratan), nestajanje kroz **Scale Color** (alfa krivulja → 0). Size over Life (Scale Sprite Size) je na `Flash` i `Smoke`, a kod `Sparks` veličina ovisi o brzini.
+All emitters: **Emitter State → Loop Behavior = Once** (one-shot effect), fade out through **Scale Color** (alpha curve → 0). Size over Life (Scale Sprite Size) is on `Flash` and `Smoke`; on `Sparks` the size depends on speed.
 
-**Čitljivost na tamnoj i svijetloj pozadini:** `Flash` i `Sparks` su Additive (jako se vide na tamnom), a `Smoke` (srednje siva) i `Debris` (tamni) su Translucent pa daju kontrast na svijetloj pozadini – vidi donji red na slici.
+**Readability on dark and light backgrounds:** `Flash` and `Sparks` are Additive (very visible on dark), while `Smoke` (mid grey) and `Debris` (dark) are Translucent and give contrast on a light background – see the bottom row of the image.
 
-**Materijali** (`VFX/Content/VFX/DZ1/Materials`):
-- `M_FX_Additive` – Unlit, Additive. Mekani krug = `SphereMask(TexCoord, 0.5)`, boja i alfa dolaze iz **Particle Color** (pa Niagara upravlja bojom i nestajanjem), **DepthFade** da sprite ne reže zid oštro (soft particles).
-- `M_FX_Translucent` – isto, ali Translucent: Particle Color RGB → Emissive, maska × alfa × DepthFade → Opacity.
-- Instance: `MI_FX_Glow` (Flash, Sparks, HeatGlow), `MI_FX_Smoke` (Hardness 0), `MI_FX_Debris` (Hardness 0,8).
+**Materials** (`VFX/Content/VFX/DZ1/Materials`):
+- `M_FX_Additive` – Unlit, Additive. Soft circle = `SphereMask(TexCoord, 0.5)`, color and alpha come from **Particle Color** (so Niagara controls color and fading), **DepthFade** so the sprite does not cut sharply into the wall (soft particles).
+- `M_FX_Translucent` – the same, but Translucent: Particle Color RGB → Emissive, mask × alpha × DepthFade → Opacity.
+- Instances: `MI_FX_Glow` (Flash, Sparks, HeatGlow), `MI_FX_Smoke` (Hardness 0), `MI_FX_Debris` (Hardness 0.8).
 
 ![M_FX_Additive](Docs/DZ1/01_M_FX_Additive.png)
 ![M_FX_Translucent](Docs/DZ1/02_M_FX_Translucent.png)
 
-**Varijanta:** `NS_BulletImpact_Heavy` – pogodak teškog kalibra (npr. snajper / railgun). Promijenjeno:
-- veličina ≈ 1,6–1,7× (Flash 20–24 → 34–40, Smoke 12–18 → 20–30, Debris 1,5–2,8 → 2,5–4,5),
-- trajanje dulje za ~50 % (Smoke lifetime 0,6–0,9 s → 1,0–1,4 s; cijeli efekt ~0,9 s → ~1,4 s),
-- toplija paleta iskri (narančasto-crvene) i više iskri/krhotina,
-- **novi sloj `HeatGlow`** – užareno narančasto mjesto na zidu koje se polako hladi (1,1 s) – poruka „ovo je bio jak metak”.
+**Varijanta:** `NS_BulletImpact_Heavy` – a heavy-caliber hit (e.g. sniper / railgun). Changes:
+- size ≈ 1.6–1.7× (Flash 20–24 → 34–40, Smoke 12–18 → 20–30, Debris 1.5–2.8 → 2.5–4.5),
+- duration ~50 % longer (Smoke lifetime 0.6–0.9 s → 1.0–1.4 s; whole effect ~0.9 s → ~1.4 s),
+- warmer spark palette (orange-red) and more sparks/debris,
+- **new layer `HeatGlow`** – a glowing orange spot on the wall that slowly cools down (1.1 s) – the message "that was a powerful shot".
 
-Unreal nema Prefab Variant; ekvivalent je zaseban Niagara sustav s istim slojevima i promijenjenim vrijednostima (oba su generirana istom skriptom, samo s drugom konfiguracijom: `Scripts/DZ1/cfg_base.json` i `Scripts/DZ1/cfg_heavy.json`).
+Unreal has no Prefab Variant; the equivalent is a separate Niagara system with the same layers and changed values (both are generated by the same script with a different config: `Scripts/DZ1/cfg_base.json` and `Scripts/DZ1/cfg_heavy.json`).
 
-**Scena:** `VFX/Content/VFX/DZ1/L_DZ1_BulletImpact` – tamni i svijetli zid, na svakom osnovni efekt i varijanta (Niagara Actor, **Auto Activate** = Play on Awake). Kamere `Cam_Dark`, `Cam_Light`, `Cam_Overview`. `PP_ManualExposure` isključuje auto-ekspoziciju da tamna pozadina ostane tamna. Ponovno pokretanje: u Niagara editoru gumb **Reset**/Play, u levelu **Simulate** ili desni klik na actor → Reset.
+**Scene:** `VFX/Content/VFX/DZ1/L_DZ1_BulletImpact` – a dark and a light wall, each with the base effect and the variant (Niagara Actor, **Auto Activate** = Play on Awake). Cameras `Cam_Dark`, `Cam_Light`, `Cam_Overview`. `PP_ManualExposure` disables auto exposure so the dark background stays dark. Replay: **Reset**/Play button in the Niagara editor, **Simulate** in the level, or right-click the actor → Reset.
 
-**Demo u Play modu (`BP_ImpactSpawner`):** otvori `L_DZ1_BulletImpact` → **Play** (Alt+P) → klikni u viewport, nišani mišem u zid (WASD za kretanje) i pritisni:
+**Demo in Play mode (`BP_ImpactSpawner`):** open `L_DZ1_BulletImpact` → **Play** (Alt+P) → click into the viewport, aim at a wall with the mouse (WASD to move) and press:
 - **1** → `NS_BulletImpact`
 - **2** → `NS_BulletImpact_Heavy`
 
-Kako radi (Blueprint `VFX/Content/VFX/DZ1/BP_ImpactSpawner`):
-1. `Event BeginPlay` → **Enable Input** (actor prima tipke od Player Controllera 0) + Print String s uputom.
-2. `Key 1` / `Key 2` (Pressed) → funkcija **FireImpact** s odgovarajućim Niagara sustavom.
-3. `FireImpact`: **Get Player Camera Manager** → lokacija i smjer kamere → **Line Trace By Channel** (Visibility, 100 m) → ako je pogodak: **Break Hit Result** → **Spawn System at Location** na `ImpactPoint + ImpactNormal × 4` s rotacijom **Make Rot from Z(ImpactNormal)** – efekt emitira duž lokalne osi Z, pa ga tako okrenemo od zida (isto kao „projektil” koji pogodi površinu). Auto Destroy = true, pa se komponenta sama obriše kad efekt završi.
+How it works (Blueprint `VFX/Content/VFX/DZ1/BP_ImpactSpawner`):
+1. `Event BeginPlay` → **Enable Input** (the actor receives keys from Player Controller 0) + Print String with instructions.
+2. `Key 1` / `Key 2` (Pressed) → function **FireImpact** with the matching Niagara system.
+3. `FireImpact`: **Get Player Camera Manager** → camera location and direction → **Line Trace By Channel** (Visibility, 100 m) → on hit: **Break Hit Result** → **Spawn System at Location** at `ImpactPoint + ImpactNormal × 4` with rotation **Make Rot from Z(ImpactNormal)** – the effect emits along its local Z axis, so this turns it away from the wall (like a projectile hitting a surface). Auto Destroy = true, so the component removes itself when the effect ends.
 
 **Izvori:**
-- Unreal Engine 5.9 Niagara predlošci emittera: *OmnidirectionalBurst* (Flash, Smoke, HeatGlow) i *DirectionalBurst* (Sparks, Debris) – vrijednosti, krivulje i materijali promijenjeni.
-- Bez vanjskih tekstura – maska je proceduralna (SphereMask).
-- AI: Claude (Anthropic) – pomoć pri izradi; materijali, Niagara sustavi i level složeni su Python skriptama kroz Unreal editor (`Scripts/DZ1`), a svaki korak sam pregledao i mogu ga objasniti/promijeniti u editoru.
-- Reference iz uputa: CrocoWarrior VFX breakdown (80.lv), Unity Learn – Add VFX to your game.
+- Unreal Engine 5.9 Niagara emitter templates: *OmnidirectionalBurst* (Flash, Smoke, HeatGlow) and *DirectionalBurst* (Sparks, Debris) – values, curves and materials changed.
+- No external textures – the mask is procedural (SphereMask).
+- AI: Claude (Anthropic) – help with building; materials, Niagara systems, level and Blueprint were assembled with Python scripts through the Unreal editor (`Scripts/DZ1`); I reviewed every step and can explain/change it in the editor.
+- References from the assignment: CrocoWarrior VFX breakdown (80.lv), Unity Learn – Add VFX to your game.
 
 ## Projekt – plan
 
-**Tema igre:** Sci-fi weapon – top-down/FPS pucačina u industrijskoj svemirskoj stanici.
+**Game theme:** Sci-fi weapon – top-down/FPS shooter on an industrial space station.
 
-**Paleta (3–4 boje):**
-- Hot orange `#FFA040` – iskre, vatra, pogodak
-- Energy cyan `#40E0FF` – laser, punjenje oružja, hologrami
-- Gunmetal `#2A2D33` – metal, krhotine, tamni elementi
-- Smoke grey `#8A8A90` – dim, para
+**Palette (3–4 colors):**
+- Hot orange `#FFA040` – sparks, fire, hits
+- Energy cyan `#40E0FF` – laser, weapon charge, holograms
+- Gunmetal `#2A2D33` – metal, debris, dark elements
+- Smoke grey `#8A8A90` – smoke, steam
 
-**Efekti:**
-1. Bullet Impact – pogodak metka u metal (DZ1)
-2. Charged Laser – nabijeni laser: tekstura koja teče + Fresnel + čestice punjenja (DZ2)
-3. Flickering Hologram – treperavi hologram na zidu (ambijent)
-4. Overheat – izobličenje slike i para kad se oružje pregrije (ekran)
+**Effects:**
+1. Bullet Impact – bullet hitting metal (DZ1)
+2. Charged Laser – flowing texture + Fresnel + charge particles (DZ2)
+3. Flickering Hologram – flickering hologram on a wall (ambient)
+4. Overheat – screen distortion and steam when the weapon overheats (screen)
